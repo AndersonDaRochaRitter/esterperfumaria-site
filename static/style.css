@@ -248,6 +248,9 @@ img { display: block; max-width: 100%; }
 .toast.error { background: #b84a3c; }
 
 .footer { margin-top: 34px; padding: 18px 4px 4px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 13px; flex-wrap: wrap; }
+.footer-left { display:flex; flex-direction:column; gap:6px; align-items:flex-start; }
+.admin-link { color: #8a8f89; font-size: 12px; text-decoration: none; opacity: .85; }
+.admin-link:hover { color: var(--accent-2); text-decoration: underline; opacity: 1; }
 .mobile-only { display: none; }
 
 /* Responsive */

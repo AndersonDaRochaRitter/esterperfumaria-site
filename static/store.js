@@ -151,6 +151,19 @@
     $('btnCart').addEventListener('click', openCart);
     $('btnCloseCart').addEventListener('click', closeCart);
     $('btnCheckout').addEventListener('click', checkout);
+    const adminLink = $('adminLink');
+    if (adminLink) {
+      adminLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        const pass = window.prompt('Digite a senha do administrador:');
+        if (pass === null) return;
+        if (pass === 'Esterloja@') {
+          window.location.href = './admin.html';
+        } else {
+          toast('Senha incorreta.', 'error');
+        }
+      });
+    }
     $('productGrid').addEventListener('click', e=>{ const b=e.target.closest('[data-add]'); if(b) addToCart(b.getAttribute('data-add')); });
     $('cartItems').addEventListener('click', e=>{ const incB=e.target.closest('[data-inc]'); const decB=e.target.closest('[data-dec]'); const remB=e.target.closest('[data-remove]'); if(incB) inc(incB.getAttribute('data-inc')); else if(decB) dec(decB.getAttribute('data-dec')); else if(remB) rem(remB.getAttribute('data-remove')); });
     $('catalogFilters').addEventListener('click', e=>{ const b=e.target.closest('[data-filter]'); if(!b) return; state.selectedCatalog = b.getAttribute('data-filter')||''; renderFilters(); renderProducts(); });
