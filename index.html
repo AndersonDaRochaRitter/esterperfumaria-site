@@ -1,0 +1,96 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Loja</title>
+  <link rel="stylesheet" href="./static/style.css" />
+</head>
+<body>
+  <div class="page-bg"></div>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand-block">
+        <div class="brand-mark" id="brandMark">L</div>
+        <div>
+          <p class="eyebrow">Catálogo online</p>
+          <h1 id="storeName">Minha Loja</h1>
+          <p class="subtitle" id="storeSubtitle">Escolha seus produtos e finalize pelo WhatsApp</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn ghost" href="./admin.html" id="adminLink">Área do administrador</a>
+        <button class="btn cart-btn" id="btnCart">
+          <span>Carrinho</span>
+          <span class="cart-count" id="cartCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="catalog">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Produtos</p>
+            <h2>Disponíveis para pedido</h2>
+          </div>
+          <div class="section-note" id="catalogNote"></div>
+        </div>
+
+        <div class="catalog-filters" id="catalogFilters"></div>
+
+        <div class="product-grid" id="productGrid">
+          <div class="empty-state">Carregando produtos...</div>
+        </div>
+      </section>
+
+      <aside class="cart-panel" id="cartPanel">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Seu pedido</p>
+            <h2>Carrinho</h2>
+          </div>
+          <button class="icon-btn mobile-only" id="btnCloseCart" aria-label="Fechar carrinho">×</button>
+        </div>
+
+        <div class="cart-items" id="cartItems">
+          <div class="empty-cart">Seu carrinho está vazio.</div>
+        </div>
+
+        <div class="cart-summary">
+          <div class="total-row">
+            <span>Total</span>
+            <strong id="cartTotal">R$ 0,00</strong>
+          </div>
+
+          <div class="checkout-form">
+            <label class="field">
+              <span>Seu nome (opcional)</span>
+              <input id="customerName" type="text" placeholder="Como devemos te chamar?" />
+            </label>
+            <label class="field">
+              <span>Forma de pagamento (opcional)</span>
+              <input id="paymentMethod" type="text" placeholder="Pix, dinheiro, cartão..." />
+            </label>
+            <label class="field">
+              <span>Observação (opcional)</span>
+              <textarea id="customerNote" rows="3" placeholder="Endereço, troco, detalhes do pedido..."></textarea>
+            </label>
+            <button class="btn primary btn-full" id="btnCheckout">Finalizar no WhatsApp</button>
+            <p class="checkout-hint" id="checkoutHint">Ao finalizar, vamos abrir o WhatsApp com a mensagem do pedido pronta.</p>
+            <p class="checkout-hint warn" id="whatsWarn" hidden>WhatsApp da loja não configurado. Edite em <code>data/config.json</code>.</p>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>Pedidos enviados pelo WhatsApp</span>
+      <span class="muted" id="footerInfo"></span>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./static/store.js"></script>
+</body>
+</html>

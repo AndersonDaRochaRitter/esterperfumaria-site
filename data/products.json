@@ -1,0 +1,12 @@
+﻿[
+  {
+    "id": "p1",
+    "name": "Produto exemplo",
+    "description": "Edite este produto no arquivo data/products.json ou pelo admin.html.",
+    "price_cents": 1990,
+    "image": "",
+    "active": true,
+    "sort_order": 10,
+    "catalog": "Geral"
+  }
+]

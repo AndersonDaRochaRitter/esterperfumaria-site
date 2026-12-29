@@ -1,0 +1,133 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Admin - Loja</title>
+  <link rel="stylesheet" href="./static/style.css" />
+  <style>
+    .admin-wrap{max-width:1100px;margin:0 auto;padding:24px;}
+    .admin-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:20px;flex-wrap:wrap;}
+    .admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 4px 14px rgba(40,34,24,.04);}
+    .card h3{margin:0 0 6px;font-size:20px;}
+    .card p.help{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.5;}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+    .field-full{grid-column:1/-1;}
+    .list{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto;}
+    .item{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px;border:1px solid #ebe4da;border-radius:12px;background:#fcfaf7;}
+    .thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;background:#efe9e1;}
+    .thumb.ph{display:grid;place-items:center;color:#aaa39a;font-size:10px;font-weight:700;}
+    .meta{font-size:13px;color:var(--muted);line-height:1.5;}
+    .name{font-weight:700;margin-bottom:3px;}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;}
+    .warnbox{background:#fff8e8;border:1px solid #f0e2b8;color:#6d5a1f;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55;margin-bottom:18px;}
+    .okbox{background:#eef8f1;border:1px solid #cfe6d7;color:#2f5f43;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.55;margin-bottom:18px;}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;}
+    code.inline{background:#efeae3;padding:2px 6px;border-radius:6px;}
+    .mini{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.5;}
+    @media (max-width:900px){.admin-grid{grid-template-columns:1fr;}}
+    @media (max-width:700px){.form-grid{grid-template-columns:1fr;}.item{grid-template-columns:56px 1fr;}.actions{grid-column:1/-1;justify-content:flex-start;}}
+  </style>
+</head>
+<body>
+  <div class="page-bg"></div>
+  <div class="admin-wrap">
+    <div class="admin-top">
+      <div class="brand-block">
+        <div class="brand-mark" id="brandMark">L</div>
+        <div>
+          <p class="eyebrow">Administração</p>
+          <h1 id="storeName">Minha Loja</h1>
+          <p class="subtitle">Edite e publique no GitHub (o site/domínio atualiza pelo GitHub Pages).</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <a class="btn ghost" href="./index.html">Ver loja</a>
+      </div>
+    </div>
+
+    <div class="okbox">
+      <strong>Publicação automática no GitHub:</strong> preencha os dados do repositório abaixo (token fica salvo só neste navegador). Ao publicar/enviar imagem, o admin grava os arquivos no repositório via API do GitHub. O GitHub Pages atualiza o site/domínio em seguida.
+    </div>
+    <div class="warnbox">
+      <strong>Segurança do token:</strong> use um token com acesso apenas a este repositório. Não compartilhe o token. Se preferir não usar token, use os botões de baixar JSON e faça commit manual.
+    </div>
+
+    <div class="card" style="margin-bottom:20px;">
+      <h3>Publicar no GitHub (salva no repositório)</h3>
+      <p class="help">Necessário para “salvar no repositório e atualizar no domínio” automaticamente.</p>
+      <div class="form-grid">
+        <label class="field"><span>Owner (usuário/org)</span><input id="ghOwner" type="text" placeholder="ex.: seuusuario" /></label>
+        <label class="field"><span>Repositório</span><input id="ghRepo" type="text" placeholder="ex.: esterperfumaria" /></label>
+        <label class="field"><span>Branch</span><input id="ghBranch" type="text" value="main" /></label>
+        <label class="field"><span>Token do GitHub (fine-grained)</span><input id="ghToken" type="password" placeholder="github_pat_..." /></label>
+      </div>
+      <div class="toolbar">
+        <button class="btn ghost" id="btnSaveGh">Salvar config do GitHub (neste navegador)</button>
+        <button class="btn primary" id="btnPublishConfig">Publicar config.json</button>
+        <button class="btn primary" id="btnPublishProducts">Publicar products.json</button>
+        <button class="btn primary" id="btnPublishAll">Publicar tudo</button>
+      </div>
+      <p class="mini">Dica: crie um token fine-grained com permissão <strong>Contents: Read and write</strong> apenas para este repositório.</p>
+    </div>
+
+    <div class="admin-grid">
+      <div class="card">
+        <h3>Configurações da loja</h3>
+        <p class="help">Nome, logo, cor e número do WhatsApp que recebe os pedidos.</p>
+        <div class="form-grid">
+          <label class="field"><span>Nome da loja</span><input id="cfgName" type="text" /></label>
+          <label class="field"><span>Cor de destaque</span><input id="cfgColor" type="color" value="#2f8f5b" /></label>
+          <label class="field field-full"><span>Subtítulo</span><input id="cfgSubtitle" type="text" /></label>
+          <label class="field"><span>WhatsApp (com DDI, ex.: 5569999404132)</span><input id="cfgWhats" type="text" /></label>
+          <label class="field"><span>Logo (nome do arquivo em uploads/ ou URL)</span><input id="cfgLogo" type="text" placeholder="ex.: logo.png" /></label>
+          <label class="field field-full"><span>Enviar logo para o GitHub (uploads/)</span><input id="logoFile" type="file" accept="image/*" /></label>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="btnSaveConfig">Aplicar</button>
+          <button class="btn ghost" id="btnDownloadConfig">Baixar config.json</button>
+          <label class="btn ghost" style="cursor:pointer">Importar config.json<input id="importConfig" type="file" accept="application/json" hidden></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Novo / editar produto</h3>
+        <p class="help">Salve o produto na lista e depois clique em <strong>Publicar products.json</strong>.</p>
+        <input type="hidden" id="pId" />
+        <div class="form-grid">
+          <label class="field field-full"><span>Nome *</span><input id="pName" type="text" /></label>
+          <label class="field"><span>Preço (ex.: 49,90) *</span><input id="pPrice" type="text" /></label>
+          <label class="field"><span>Catálogo</span><input id="pCatalog" type="text" placeholder="Ex.: Perfumes" /></label>
+          <label class="field"><span>Ordem</span><input id="pOrder" type="number" value="0" /></label>
+          <label class="field"><span>Imagem (nome em uploads/ ou URL)</span><input id="pImage" type="text" placeholder="ex.: perfume.jpg" /></label>
+          <label class="field field-full"><span>Enviar imagem do produto para o GitHub (uploads/)</span><input id="pImageFile" type="file" accept="image/*" /></label>
+          <label class="field field-full"><span>Descrição</span><textarea id="pDesc" rows="3"></textarea></label>
+          <label class="field check-field"><input id="pActive" type="checkbox" checked /><span>Produto ativo</span></label>
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="btnSaveProduct">Salvar produto</button>
+          <button class="btn ghost" id="btnClearProduct">Limpar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px;">
+        <div>
+          <h3>Produtos</h3>
+          <p class="help" style="margin:0">Lista atual (publique para refletir no domínio).</p>
+        </div>
+        <div class="toolbar" style="margin:0;">
+          <button class="btn ghost" id="btnDownloadProducts">Baixar products.json</button>
+          <label class="btn ghost" style="cursor:pointer">Importar products.json<input id="importProducts" type="file" accept="application/json" hidden></label>
+        </div>
+      </div>
+      <div class="list" id="productsList"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./static/admin.js"></script>
+</body>
+</html>
