@@ -1,13 +1,13 @@
 [
   {
     "id": "p1",
-    "name": "Produto exemplo",
-    "description": "Edite este produto no arquivo data/products.json ou pelo admin.html.",
-    "price_cents": 1990,
-    "image": "",
+    "name": "O Boticário Creme Acetinado Hidratante Desodorante Corporal",
+    "description": "....",
+    "price_cents": 16000,
+    "image": "download-1a2c6eaa361.jpg",
     "active": true,
     "sort_order": 10,
-    "catalog": "Geral"
+    "catalog": "Cremes"
   },
   {
     "id": "p_1a2c33e308a863ac5",
