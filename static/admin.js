@@ -139,7 +139,79 @@
   }
 
   function normalizeProduct(p){
-    return { id: String(p.id || uid()), name: String(p.name || ''), description: String(p.description || ''), price_cents: Number(p.price_cents || 0), image: String(p.image || ''), active: p.active !== false, sort_order: Number(p.sort_order || 0), catalog: String(p.catalog || 'Geral') };
+    return { id: String(p.id || uid()), name: String(p.name || ''), description: String(p.description || ''), price_cents: Number(p.price_cents || 0), image: String(p.image || ''), active: p.active !== false, sort_order: Number(p.sort_order || 0), catalog: String(p.catalog || p.category || '').trim() };
+  }
+
+  function getCategories(){
+    const fromProducts = state.products.map(p => String(p.catalog || '').trim()).filter(Boolean);
+    const fromState = Array.isArray(state.categories) ? state.categories.map(c => String(c || '').trim()).filter(Boolean) : [];
+    const all = [...fromState, ...fromProducts];
+    const seen = new Set();
+    const out = [];
+    for (const c of all) {
+      const key = c.toLowerCase();
+      if (!seen.has(key)) { seen.add(key); out.push(c); }
+    }
+    out.sort((a,b)=>a.localeCompare(b, 'pt-BR'));
+    return out;
+  }
+
+  function renderCategoryOptions(selected){
+    const sel = $('pCatalog');
+    if(!sel) return;
+    const cats = getCategories();
+    const current = String(selected ?? sel.value ?? '').trim();
+    const opts = ['<option value="">Sem categoria</option>'];
+    for (const c of cats) opts.push(`<option value="${esc(c)}">${esc(c)}</option>`);
+    if (current && !cats.some(c => c.toLowerCase() === current.toLowerCase())) {
+      opts.push(`<option value="${esc(current)}">${esc(current)} (atual)</option>`);
+    }
+    sel.innerHTML = opts.join('');
+    sel.value = current;
+  }
+
+  function renderCategories(){
+    const list = $('categoryList');
+    if(!list) return;
+    const cats = getCategories();
+    if(!cats.length){ list.innerHTML = '<div class="empty-state small">Nenhuma categoria criada.</div>'; return; }
+    list.innerHTML = cats.map(c => {
+      const count = state.products.filter(p => String(p.catalog||'').trim().toLowerCase() === c.toLowerCase()).length;
+      return `<div class="item" style="grid-template-columns:1fr auto;">
+        <div>
+          <div class="name">${esc(c)}</div>
+          <div class="meta">${count} produto(s)</div>
+        </div>
+        <div class="actions">
+          <button class="btn danger small" data-del-cat="${esc(c)}">Excluir</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function addCategory(){
+    const inp = $('catName');
+    const name = String(inp?.value || '').trim();
+    if(!name){ toast('Informe o nome da categoria.', 'error'); return; }
+    const cats = getCategories();
+    if (cats.some(c => c.toLowerCase() === name.toLowerCase())) { toast('Essa categoria j? existe.', 'error'); return; }
+    state.categories = [...cats, name];
+    inp.value = '';
+    renderCategoryOptions($('pCatalog')?.value || '');
+    renderCategories();
+    toast('Categoria adicionada. Ao salvar um produto com ela, publique os produtos.');
+  }
+
+  function deleteCategory(name){
+    const cat = String(name||'').trim();
+    if(!cat) return;
+    if(!confirm(`Excluir a categoria "${cat}"? Os produtos v?o ficar sem categoria.`)) return;
+    state.categories = getCategories().filter(c => c.toLowerCase() !== cat.toLowerCase());
+    state.products = state.products.map(p => (String(p.catalog||'').trim().toLowerCase() === cat.toLowerCase() ? { ...p, catalog: '' } : p));
+    renderCategoryOptions($('pCatalog')?.value || '');
+    renderCategories();
+    renderProducts();
+    toast('Categoria removida. Publique os produtos para salvar no site.');
   }
 
   function renderProducts(){
@@ -150,24 +222,37 @@
       const u = imgUrl(p.image);
       const thumb = u ? `<img class="thumb" src="${esc(u)}" alt="">` : `<div class="thumb ph">sem foto</div>`;
       const pill = p.active ? '<span class="pill on">ativo</span>' : '<span class="pill off">inativo</span>';
-      return `<div class="item">${thumb}<div><div class="name">${esc(p.name)} ${pill}</div><div class="meta">${esc(fmtMoney(p.price_cents))} · ${esc(p.catalog||'Geral')}${p.image?` · ${esc(p.image)}`:''}</div></div><div class="actions"><button class="btn ghost small" data-edit="${esc(p.id)}">Editar</button><button class="btn danger small" data-del="${esc(p.id)}">Excluir</button></div></div>`;
+      return `<div class="item">${thumb}<div><div class="name">${esc(p.name)} ${pill}</div><div class="meta">${esc(fmtMoney(p.price_cents))} ? ${esc(p.catalog||'Sem categoria')}${p.image?` ? ${esc(p.image)}`:''}</div></div><div class="actions"><button class="btn ghost small" data-edit="${esc(p.id)}">Editar</button><button class="btn danger small" data-del="${esc(p.id)}">Excluir</button></div></div>`;
     }).join('');
   }
 
-  function clearProduct(){ $('pId').value=''; $('pName').value=''; $('pPrice').value=''; $('pCatalog').value=''; $('pOrder').value='0'; $('pImage').value=''; $('pDesc').value=''; $('pActive').checked=true; }
-  function editProduct(id){ const p = state.products.find(x=>x.id===id); if(!p) return; $('pId').value=p.id; $('pName').value=p.name; $('pPrice').value=(p.price_cents/100).toFixed(2).replace('.',','); $('pCatalog').value=p.catalog||''; $('pOrder').value=p.sort_order||0; $('pImage').value=p.image||''; $('pDesc').value=p.description||''; $('pActive').checked=!!p.active; window.scrollTo({top:0,behavior:'smooth'}); }
+  function clearProduct(){
+    $('pId').value=''; $('pName').value=''; $('pPrice').value=''; $('pOrder').value='0'; $('pImage').value=''; $('pDesc').value=''; $('pActive').checked=true;
+    renderCategoryOptions('');
+    const sel = $('pCatalog'); if(sel) sel.value='';
+  }
+  function editProduct(id){
+    const p = state.products.find(x=>x.id===id); if(!p) return;
+    $('pId').value=p.id; $('pName').value=p.name; $('pPrice').value=(p.price_cents/100).toFixed(2).replace('.',',');
+    renderCategoryOptions(p.catalog||'');
+    $('pOrder').value=p.sort_order||0; $('pImage').value=p.image||''; $('pDesc').value=p.description||''; $('pActive').checked=!!p.active;
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
   function saveProduct(){
     const id = $('pId').value.trim() || uid();
     const name = $('pName').value.trim();
     const cents = parsePrice($('pPrice').value);
     if(!name){ toast('Informe o nome do produto.','error'); return; }
-    if(Number.isNaN(cents)){ toast('Preço inválido. Use 49,90.','error'); return; }
-    const prod = { id, name, description:$('pDesc').value.trim(), price_cents:cents, image:$('pImage').value.trim(), active:$('pActive').checked, sort_order:Number($('pOrder').value||0), catalog:$('pCatalog').value.trim() || 'Geral' };
+    if(Number.isNaN(cents)){ toast('Pre?o inv?lido. Use 49,90.','error'); return; }
+    const catalog = String($('pCatalog')?.value || '').trim();
+    const prod = { id, name, description:$('pDesc').value.trim(), price_cents:cents, image:$('pImage').value.trim(), active:$('pActive').checked, sort_order:Number($('pOrder').value||0), catalog };
     const idx = state.products.findIndex(x=>x.id===id);
     if(idx>=0) state.products[idx]=prod; else state.products.push(prod);
-    clearProduct(); renderProducts(); toast('Produto salvo. Publique os produtos no GitHub.');
+    state.categories = getCategories();
+    clearProduct(); renderProducts(); renderCategories(); toast('Produto salvo. Publique os produtos no GitHub.');
   }
-  function delProduct(id){ const p=state.products.find(x=>x.id===id); if(!p) return; if(!confirm(`Excluir "${p.name}"?`)) return; state.products = state.products.filter(x=>x.id!==id); renderProducts(); toast('Produto removido. Publique os produtos no GitHub.'); }
+  function delProduct(id){ const p=state.products.find(x=>x.id===id); if(!p) return; if(!confirm(`Excluir "${p.name}"?`)) return; state.products = state.products.filter(x=>x.id!==id); renderProducts(); renderCategories(); toast('Produto removido. Publique os produtos no GitHub.'); }
+
   function saveConfig(){
     state.config.store_name = $('cfgName').value.trim() || 'Minha Loja';
     state.config.store_subtitle = $('cfgSubtitle').value.trim();
@@ -186,28 +271,33 @@
         fetch('./data/products.json', {cache:'no-store'}).then(r=>r.json()),
       ]);
       state.config = cfg || {}; state.products = (Array.isArray(prods)?prods:[]).map(normalizeProduct);
-    } catch(e) { console.warn(e); state.config = {store_name:'Minha Loja', store_subtitle:'', whatsapp_number:'', accent_color:'#2f8f5b', store_logo:''}; state.products=[]; }
-    applyConfig(); renderProducts(); loadGhForm();
+      state.categories = getCategories();
+    } catch(e) { console.warn(e); state.config = {store_name:'Minha Loja', store_subtitle:'', whatsapp_number:'', accent_color:'#2f8f5b', store_logo:''}; state.products=[]; state.categories=[]; }
+    applyConfig(); renderCategoryOptions(''); renderCategories(); renderProducts(); loadGhForm();
   }
 
   function bind(){
-    $('btnSaveConfig').addEventListener('click', ()=>{ saveConfig(); toast('Configuração aplicada.'); });
+    $('btnSaveConfig').addEventListener('click', ()=>{ saveConfig(); toast('Configura??o aplicada.'); });
     $('btnDownloadConfig').addEventListener('click', ()=>{ saveConfig(); download('config.json', state.config); });
     $('btnDownloadProducts').addEventListener('click', ()=> download('products.json', state.products));
     $('btnSaveProduct').addEventListener('click', saveProduct);
     $('btnClearProduct').addEventListener('click', clearProduct);
+    $('btnAddCategory').addEventListener('click', addCategory);
+    const catName = $('catName');
+    if (catName) catName.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); addCategory(); } });
+    const catList = $('categoryList');
+    if (catList) catList.addEventListener('click', (e)=>{ const del=e.target.closest('[data-del-cat]'); if(del) deleteCategory(del.getAttribute('data-del-cat')); });
     $('productsList').addEventListener('click', (e)=>{ const ed=e.target.closest('[data-edit]'); const del=e.target.closest('[data-del]'); if(ed) editProduct(ed.getAttribute('data-edit')); if(del) delProduct(del.getAttribute('data-del')); });
     $('importConfig').addEventListener('change', (e)=> importJson(e.target.files[0], (obj)=>{ state.config = obj||{}; applyConfig(); toast('config.json importado.'); e.target.value=''; }));
-    $('importProducts').addEventListener('change', (e)=> importJson(e.target.files[0], (obj)=>{ state.products = (Array.isArray(obj)?obj:[]).map(normalizeProduct); renderProducts(); toast('products.json importado.'); e.target.value=''; }));
+    $('importProducts').addEventListener('change', (e)=> importJson(e.target.files[0], (obj)=>{ state.products = (Array.isArray(obj)?obj:[]).map(normalizeProduct); state.categories = getCategories(); renderCategoryOptions($('pCatalog')?.value||''); renderCategories(); renderProducts(); toast('products.json importado.'); e.target.value=''; }));
 
     // GitHub
-    $('btnSaveGh').addEventListener('click', ()=>{ readGhForm(true); toast('Configuração do GitHub salva neste navegador.'); });
+    $('btnSaveGh').addEventListener('click', ()=>{ readGhForm(true); toast('Configura??o do GitHub salva neste navegador.'); });
     $('btnPublishConfig').addEventListener('click', publishConfigToGitHub);
     $('btnPublishProducts').addEventListener('click', publishProductsToGitHub);
     $('btnPublishAll').addEventListener('click', publishBothToGitHub);
     $('logoFile').addEventListener('change', (e)=> uploadLogoToGitHub(e.target.files[0]));
     $('pImageFile').addEventListener('change', (e)=> uploadProductImageToGitHub(e.target.files[0]));
   }
-
   bind(); load();
 })();

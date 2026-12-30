@@ -72,23 +72,35 @@
       <p class="mini">Dica: crie um token fine-grained com permissão <strong>Contents: Read and write</strong> apenas para este repositório.</p>
     </div>
 
+    <div class="card" style="margin-bottom:20px;">
+      <h3>Configura??es da loja</h3>
+      <p class="help">Nome, logo, cor e n?mero do WhatsApp que recebe os pedidos.</p>
+      <div class="form-grid">
+        <label class="field"><span>Nome da loja</span><input id="cfgName" type="text" /></label>
+        <label class="field"><span>Cor de destaque</span><input id="cfgColor" type="color" value="#2f8f5b" /></label>
+        <label class="field field-full"><span>Subt?tulo</span><input id="cfgSubtitle" type="text" /></label>
+        <label class="field"><span>WhatsApp (com DDI, ex.: 5569999404132)</span><input id="cfgWhats" type="text" /></label>
+        <label class="field"><span>Logo (nome do arquivo em uploads/ ou URL)</span><input id="cfgLogo" type="text" placeholder="ex.: logo.png" /></label>
+        <label class="field field-full"><span>Enviar logo para o GitHub (uploads/)</span><input id="logoFile" type="file" accept="image/*" /></label>
+      </div>
+      <div class="toolbar">
+        <button class="btn primary" id="btnSaveConfig">Aplicar</button>
+        <button class="btn ghost" id="btnDownloadConfig">Baixar config.json</button>
+        <label class="btn ghost" style="cursor:pointer">Importar config.json<input id="importConfig" type="file" accept="application/json" hidden></label>
+      </div>
+    </div>
+
     <div class="admin-grid">
       <div class="card">
-        <h3>Configurações da loja</h3>
-        <p class="help">Nome, logo, cor e número do WhatsApp que recebe os pedidos.</p>
+        <h3>Categorias</h3>
+        <p class="help">Crie categorias para organizar os produtos. Elas aparecem na sele??o do produto.</p>
         <div class="form-grid">
-          <label class="field"><span>Nome da loja</span><input id="cfgName" type="text" /></label>
-          <label class="field"><span>Cor de destaque</span><input id="cfgColor" type="color" value="#2f8f5b" /></label>
-          <label class="field field-full"><span>Subtítulo</span><input id="cfgSubtitle" type="text" /></label>
-          <label class="field"><span>WhatsApp (com DDI, ex.: 5569999404132)</span><input id="cfgWhats" type="text" /></label>
-          <label class="field"><span>Logo (nome do arquivo em uploads/ ou URL)</span><input id="cfgLogo" type="text" placeholder="ex.: logo.png" /></label>
-          <label class="field field-full"><span>Enviar logo para o GitHub (uploads/)</span><input id="logoFile" type="file" accept="image/*" /></label>
+          <label class="field field-full"><span>Nome da categoria</span><input id="catName" type="text" placeholder="Ex.: Perfumes" /></label>
         </div>
         <div class="toolbar">
-          <button class="btn primary" id="btnSaveConfig">Aplicar</button>
-          <button class="btn ghost" id="btnDownloadConfig">Baixar config.json</button>
-          <label class="btn ghost" style="cursor:pointer">Importar config.json<input id="importConfig" type="file" accept="application/json" hidden></label>
+          <button class="btn primary" id="btnAddCategory">Adicionar categoria</button>
         </div>
+        <div class="list" id="categoryList" style="margin-top:14px; max-height:260px;"></div>
       </div>
 
       <div class="card">
@@ -97,12 +109,14 @@
         <input type="hidden" id="pId" />
         <div class="form-grid">
           <label class="field field-full"><span>Nome *</span><input id="pName" type="text" /></label>
-          <label class="field"><span>Preço (ex.: 49,90) *</span><input id="pPrice" type="text" /></label>
-          <label class="field"><span>Catálogo</span><input id="pCatalog" type="text" placeholder="Ex.: Perfumes" /></label>
+          <label class="field"><span>Pre?o (ex.: 49,90) *</span><input id="pPrice" type="text" /></label>
+          <label class="field"><span>Categoria</span>
+            <select id="pCatalog"></select>
+          </label>
           <label class="field"><span>Ordem</span><input id="pOrder" type="number" value="0" /></label>
           <label class="field"><span>Imagem (nome em uploads/ ou URL)</span><input id="pImage" type="text" placeholder="ex.: perfume.jpg" /></label>
           <label class="field field-full"><span>Enviar imagem do produto para o GitHub (uploads/)</span><input id="pImageFile" type="file" accept="image/*" /></label>
-          <label class="field field-full"><span>Descrição</span><textarea id="pDesc" rows="3"></textarea></label>
+          <label class="field field-full"><span>Descri??o</span><textarea id="pDesc" rows="3"></textarea></label>
           <label class="field check-field"><input id="pActive" type="checkbox" checked /><span>Produto ativo</span></label>
         </div>
         <div class="toolbar">
