@@ -18,5 +18,15 @@
     "active": true,
     "sort_order": 1,
     "catalog": "Perfumes"
+  },
+  {
+    "id": "p_1a2c76010695243a6",
+    "name": "O.U.i Madeleine 862 Eau de Parfum 75ml",
+    "description": "",
+    "price_cents": 45000,
+    "image": "oui-1a2c75ff13d.webp",
+    "active": true,
+    "sort_order": 0,
+    "catalog": "Perfumes"
   }
 ]
