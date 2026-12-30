@@ -136,6 +136,8 @@
     $('cfgWhats').value = c.whatsapp_number || '';
     $('cfgColor').value = /^#[0-9a-fA-F]{6}$/.test(c.accent_color||'') ? c.accent_color : '#2f8f5b';
     $('cfgLogo').value = c.store_logo || '';
+    const lp = $('logoPreview');
+    if(lp){ const u = logoUrl(); if(u){ lp.src = u; lp.classList.remove('ph'); } else { lp.removeAttribute('src'); lp.classList.add('ph'); } }
   }
 
   function normalizeProduct(p){
@@ -205,7 +207,9 @@
   function deleteCategory(name){
     const cat = String(name||'').trim();
     if(!cat) return;
-    if(!confirm(`Excluir a categoria "${cat}"? Os produtos vão ficar sem categoria.`)) return;
+    if(!confirm(`Excluir a categoria "${cat}"? Os produtos v?o ficar sem categoria.`)) return;
+    state.products = state.products.map(p => (String(p.catalog||'').trim().toLowerCase() === cat.toLowerCase() ? { ...p, catalog: '' } : p));
+    state.categories = getCategories().filter(c => c.toLowerCase() !== cat.toLowerCase());
     renderCategoryOptions($('pCatalog')?.value || '');
     renderCategories();
     renderProducts();
@@ -240,12 +244,14 @@
     const id = $('pId').value.trim() || uid();
     const name = $('pName').value.trim();
     const cents = parsePrice($('pPrice').value);
+    const catalog = $('pCatalog') ? $('pCatalog').value.trim() : '';
     if(!name){ toast('Informe o nome do produto.','error'); return; }
-    if(Number.isNaN(cents)){ toast('Preço inválido. Use 49,90.','error'); return; }
+    if(Number.isNaN(cents)){ toast('Pre?o inv?lido. Use 49,90.','error'); return; }
+    const prod = { id, name, description:$('pDesc').value.trim(), price_cents:cents, image:$('pImage').value.trim(), active:$('pActive').checked, sort_order:Number($('pOrder').value||0), catalog };
     const idx = state.products.findIndex(x=>x.id===id);
     if(idx>=0) state.products[idx]=prod; else state.products.push(prod);
     state.categories = getCategories();
-    clearProduct(); renderProducts(); renderCategories(); toast('Produto salvo. Publique os produtos no GitHub.');
+    clearProduct(); renderCategoryOptions(''); renderCategories(); renderProducts(); toast('Produto salvo. Publique os produtos no GitHub.');
   }
   function delProduct(id){ const p=state.products.find(x=>x.id===id); if(!p) return; if(!confirm(`Excluir "${p.name}"?`)) return; state.products = state.products.filter(x=>x.id!==id); renderProducts(); renderCategories(); toast('Produto removido. Publique os produtos no GitHub.'); }
 
@@ -272,8 +278,8 @@
   }
 
   function bind(){
-    btnSaveConfig.addEventListener('click', ()=>{ saveConfig(); toast('Configuração aplicada.'); });
-    btnDownloadConfig.addEventListener('click', ()=>{ saveConfig(); download('config.json', state.config); });
+    $('btnSaveConfig').addEventListener('click', ()=>{ saveConfig(); toast('Configura??o aplicada.'); });
+    $('btnDownloadConfig').addEventListener('click', ()=>{ saveConfig(); download('config.json', state.config); });
     $('btnSaveProduct').addEventListener('click', saveProduct);
     $('btnClearProduct').addEventListener('click', clearProduct);
     $('btnAddCategory').addEventListener('click', addCategory);
@@ -286,8 +292,9 @@
     $('importProducts').addEventListener('change', (e)=> importJson(e.target.files[0], (obj)=>{ state.products = (Array.isArray(obj)?obj:[]).map(normalizeProduct); state.categories = getCategories(); renderCategoryOptions($('pCatalog')?.value||''); renderCategories(); renderProducts(); toast('products.json importado.'); e.target.value=''; }));
 
     // GitHub
-    btnSaveGh.addEventListener('click', ()=>{ readGhForm(true); toast('Configuração do GitHub salva neste navegador.'); });
-    btnPublishConfig.addEventListener('click', publishConfigToGitHub);
+    $('btnSaveGh').addEventListener('click', ()=>{ readGhForm(true); toast('Configura??o do GitHub salva neste navegador.'); });
+    $('btnPublishConfig').addEventListener('click', publishConfigToGitHub);
+    $('btnPublishProducts').addEventListener('click', publishProductsToGitHub);
     $('btnPublishAll').addEventListener('click', publishBothToGitHub);
     $('logoFile').addEventListener('change', (e)=> uploadLogoToGitHub(e.target.files[0]));
     $('pImageFile').addEventListener('change', (e)=> uploadProductImageToGitHub(e.target.files[0]));
