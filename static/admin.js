@@ -194,7 +194,7 @@
     const name = String(inp?.value || '').trim();
     if(!name){ toast('Informe o nome da categoria.', 'error'); return; }
     const cats = getCategories();
-    if (cats.some(c => c.toLowerCase() === name.toLowerCase())) { toast('Essa categoria j? existe.', 'error'); return; }
+    if (cats.some(c => c.toLowerCase() === name.toLowerCase())) { toast('Essa categoria já existe.', 'error'); return; }
     state.categories = [...cats, name];
     inp.value = '';
     renderCategoryOptions($('pCatalog')?.value || '');
@@ -205,9 +205,7 @@
   function deleteCategory(name){
     const cat = String(name||'').trim();
     if(!cat) return;
-    if(!confirm(`Excluir a categoria "${cat}"? Os produtos v?o ficar sem categoria.`)) return;
-    state.categories = getCategories().filter(c => c.toLowerCase() !== cat.toLowerCase());
-    state.products = state.products.map(p => (String(p.catalog||'').trim().toLowerCase() === cat.toLowerCase() ? { ...p, catalog: '' } : p));
+    if(!confirm(`Excluir a categoria "${cat}"? Os produtos vão ficar sem categoria.`)) return;
     renderCategoryOptions($('pCatalog')?.value || '');
     renderCategories();
     renderProducts();
@@ -243,9 +241,7 @@
     const name = $('pName').value.trim();
     const cents = parsePrice($('pPrice').value);
     if(!name){ toast('Informe o nome do produto.','error'); return; }
-    if(Number.isNaN(cents)){ toast('Pre?o inv?lido. Use 49,90.','error'); return; }
-    const catalog = String($('pCatalog')?.value || '').trim();
-    const prod = { id, name, description:$('pDesc').value.trim(), price_cents:cents, image:$('pImage').value.trim(), active:$('pActive').checked, sort_order:Number($('pOrder').value||0), catalog };
+    if(Number.isNaN(cents)){ toast('Preço inválido. Use 49,90.','error'); return; }
     const idx = state.products.findIndex(x=>x.id===id);
     if(idx>=0) state.products[idx]=prod; else state.products.push(prod);
     state.categories = getCategories();
@@ -263,7 +259,6 @@
   }
   function download(filename, obj){ const blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'}); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000); }
   function importJson(file, cb){ if(!file) return; const r = new FileReader(); r.onload = () => { try { cb(JSON.parse(r.result)); } catch(e){ toast('JSON inválido.', 'error'); } }; r.readAsText(file); }
-
   async function load(){
     try {
       const [cfg, prods] = await Promise.all([
@@ -277,9 +272,8 @@
   }
 
   function bind(){
-    $('btnSaveConfig').addEventListener('click', ()=>{ saveConfig(); toast('Configura??o aplicada.'); });
-    $('btnDownloadConfig').addEventListener('click', ()=>{ saveConfig(); download('config.json', state.config); });
-    $('btnDownloadProducts').addEventListener('click', ()=> download('products.json', state.products));
+    btnSaveConfig.addEventListener('click', ()=>{ saveConfig(); toast('Configuração aplicada.'); });
+    btnDownloadConfig.addEventListener('click', ()=>{ saveConfig(); download('config.json', state.config); });
     $('btnSaveProduct').addEventListener('click', saveProduct);
     $('btnClearProduct').addEventListener('click', clearProduct);
     $('btnAddCategory').addEventListener('click', addCategory);
@@ -292,9 +286,8 @@
     $('importProducts').addEventListener('change', (e)=> importJson(e.target.files[0], (obj)=>{ state.products = (Array.isArray(obj)?obj:[]).map(normalizeProduct); state.categories = getCategories(); renderCategoryOptions($('pCatalog')?.value||''); renderCategories(); renderProducts(); toast('products.json importado.'); e.target.value=''; }));
 
     // GitHub
-    $('btnSaveGh').addEventListener('click', ()=>{ readGhForm(true); toast('Configura??o do GitHub salva neste navegador.'); });
-    $('btnPublishConfig').addEventListener('click', publishConfigToGitHub);
-    $('btnPublishProducts').addEventListener('click', publishProductsToGitHub);
+    btnSaveGh.addEventListener('click', ()=>{ readGhForm(true); toast('Configuração do GitHub salva neste navegador.'); });
+    btnPublishConfig.addEventListener('click', publishConfigToGitHub);
     $('btnPublishAll').addEventListener('click', publishBothToGitHub);
     $('logoFile').addEventListener('change', (e)=> uploadLogoToGitHub(e.target.files[0]));
     $('pImageFile').addEventListener('change', (e)=> uploadProductImageToGitHub(e.target.files[0]));
