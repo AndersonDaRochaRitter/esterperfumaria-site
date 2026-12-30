@@ -11,10 +11,10 @@
   },
   {
     "id": "p_1a2c33e308a863ac5",
-    "name": "x",
-    "description": "y",
-    "price_cents": 1200,
-    "image": "",
+    "name": "Perfume",
+    "description": "Indicado para ...",
+    "price_cents": 12000,
+    "image": "fa022683-8506-4f50-9a87-3ccfe5e0cd5b-bt-87842-the-blend-edp-saffron-100ml-2-1a2c502eff2.webp",
     "active": true,
     "sort_order": 2,
     "catalog": "Geral"
